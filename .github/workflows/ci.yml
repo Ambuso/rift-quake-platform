@@ -1,0 +1,100 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/ambuso/rift-quake-airflow
+  AIRFLOW_CHART_VERSION: 1.22.0
+
+jobs:
+  python:
+    name: lint and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest -m "not integration"
+
+  integration:
+    name: SQL against real PostGIS
+    runs-on: ubuntu-latest
+    services:
+      postgis:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      QUAKES_TEST_DSN: postgresql://postgres:test@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - run: uv sync --locked
+      - run: uv run pytest -m integration
+
+  helm:
+    name: helm lint and render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/setup-helm@v5
+        with:
+          version: v3.22.1
+      - name: postgis chart
+        run: |
+          helm lint deploy/charts/postgis
+          helm template postgis deploy/charts/postgis -n quakes > /dev/null
+      - name: official Airflow chart with our values
+        run: |
+          helm repo add apache-airflow https://airflow.apache.org
+          helm template airflow apache-airflow/airflow \
+            --version "$AIRFLOW_CHART_VERSION" -n quakes \
+            -f deploy/airflow/values.yaml > airflow.yaml
+          # Two renders must match, or Argo CD would report drift on every sync.
+          helm template airflow apache-airflow/airflow \
+            --version "$AIRFLOW_CHART_VERSION" -n quakes \
+            -f deploy/airflow/values.yaml | diff -u airflow.yaml -
+
+  image:
+    name: build image and DAG import test
+    runs-on: ubuntu-latest
+    needs: [python]
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: build
+        run: docker build -f docker/Dockerfile -t "$IMAGE:${GITHUB_SHA::12}" .
+      - name: DAG import test inside the image
+        run: |
+          docker run --rm -v "$PWD/ci:/ci:ro" "$IMAGE:${GITHUB_SHA::12}" \
+            python /ci/check_dag.py /opt/airflow/dags/usgs_quakes.py
+      - name: push (main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE:${GITHUB_SHA::12}"
+          digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:${GITHUB_SHA::12}")
+          echo "Pushed $digest"
+          {
+            echo "### Image pushed"
+            echo
+            echo "To deploy it, set this digest in deploy/airflow/values.yaml and open a PR:"
+            echo
+            echo '```'
+            echo "${digest#*@}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

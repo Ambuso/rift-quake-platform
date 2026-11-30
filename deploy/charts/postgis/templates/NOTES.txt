@@ -1,0 +1,7 @@
+PostGIS is running as {{ include "postgis.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.port }}
+
+Databases: {{ .Values.databases.airflow }} (Airflow metadata), {{ .Values.databases.quakes }} (pipeline warehouse)
+Passwords: Secret "{{ .Values.auth.existingSecret }}" in namespace {{ .Release.Namespace }}
+
+Connect from your machine:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "postgis.fullname" . }} 5432:{{ .Values.service.port }}

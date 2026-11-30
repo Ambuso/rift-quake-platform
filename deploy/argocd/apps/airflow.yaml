@@ -1,0 +1,34 @@
+# Two sources: the official chart from the Apache Helm repo, and this repo
+# (as "$values") for deploy/airflow/values.yaml. Upgrading Airflow means
+# changing targetRevision below and the image in values.yaml, in one PR.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: airflow
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: https://airflow.apache.org
+      chart: airflow
+      targetRevision: 1.22.0
+      helm:
+        releaseName: airflow
+        valueFiles:
+          - $values/deploy/airflow/values.yaml
+    - repoURL: https://github.com/Ambuso/rift-quake-platform.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: quakes
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

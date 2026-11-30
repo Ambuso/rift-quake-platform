@@ -1,0 +1,73 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "generated": 1795942800000,
+    "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson",
+    "title": "USGS All Earthquakes, Past Day (test fixture)",
+    "status": 200,
+    "api": "1.14.1",
+    "count": 6
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "us7000afar1",
+      "properties": {
+        "mag": 4.6, "place": "48 km NE of Semera, Ethiopia", "time": 1795920000000,
+        "updated": 1795923600000, "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000afar1",
+        "status": "reviewed", "tsunami": 0, "sig": 326, "magType": "mb", "type": "earthquake"
+      },
+      "geometry": { "type": "Point", "coordinates": [41.32, 12.05, 10.0] }
+    },
+    {
+      "type": "Feature",
+      "id": "us7000tang1",
+      "properties": {
+        "mag": 3.1, "place": "Lake Tanganyika region", "time": 1795902000000,
+        "updated": 1795905000000, "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000tang1",
+        "status": "automatic", "tsunami": 0, "sig": 148, "magType": "mb", "type": "earthquake"
+      },
+      "geometry": { "type": "Point", "coordinates": [29.6, -6.1, 15.2] }
+    },
+    {
+      "type": "Feature",
+      "id": "ak0260xyz",
+      "properties": {
+        "mag": 1.4, "place": "32 km SW of Talkeetna, Alaska", "time": 1795935000000,
+        "updated": 1795935600000, "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ak0260xyz",
+        "status": "automatic", "tsunami": 0, "sig": 30, "magType": "ml", "type": "earthquake"
+      },
+      "geometry": { "type": "Point", "coordinates": [-150.42, 62.1, 42.7] }
+    },
+    {
+      "type": "Feature",
+      "id": "us7000chile",
+      "properties": {
+        "mag": 6.2, "place": "offshore Valparaiso, Chile", "time": 1795880000000,
+        "updated": 1795930000000, "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000chile",
+        "status": "reviewed", "tsunami": 1, "sig": 591, "magType": "mww", "type": "earthquake"
+      },
+      "geometry": { "type": "Point", "coordinates": [-72.1, -33.0, 25.0] }
+    },
+    {
+      "type": "Feature",
+      "id": "uu60quarry",
+      "properties": {
+        "mag": 2.0, "place": "Bingham Canyon, Utah", "time": 1795910000000,
+        "updated": 1795911000000, "url": "https://earthquake.usgs.gov/earthquakes/eventpage/uu60quarry",
+        "status": "reviewed", "tsunami": 0, "sig": 62, "magType": "ml", "type": "quarry blast"
+      },
+      "geometry": { "type": "Point", "coordinates": [-112.15, 40.52, -2.1] }
+    },
+    {
+      "type": "Feature",
+      "id": "nc75nomag",
+      "properties": {
+        "mag": null, "place": "The Geysers, CA", "time": 1795940000000,
+        "updated": 1795940100000, "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75nomag",
+        "status": "automatic", "tsunami": 0, "sig": null, "magType": null, "type": "earthquake"
+      },
+      "geometry": { "type": "Point", "coordinates": [-122.8, 38.8, 1.9] }
+    }
+  ]
+}

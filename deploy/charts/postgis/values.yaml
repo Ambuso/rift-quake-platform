@@ -1,0 +1,45 @@
+image:
+  repository: postgis/postgis
+  tag: "17-3.5"
+  # Pin by digest in production; it takes precedence over the tag.
+  digest: ""
+  pullPolicy: IfNotPresent
+
+auth:
+  # Name of an existing Secret holding the three passwords. It is created
+  # outside Git by deploy/bootstrap-secrets.sh, never committed.
+  existingSecret: postgis-auth
+  superuserPasswordKey: postgres-password
+  airflowPasswordKey: airflow-password
+  quakesPasswordKey: quakes-password
+
+# Databases created on first start. Each gets a login role of the same name.
+databases:
+  airflow: airflow
+  quakes: quakes
+
+persistence:
+  size: 5Gi
+  # Empty uses the cluster's default StorageClass.
+  storageClass: ""
+  accessModes:
+    - ReadWriteOnce
+
+service:
+  type: ClusterIP
+  port: 5432
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 1Gi
+
+# The postgres user in the official image has uid/gid 999.
+podSecurityContext:
+  fsGroup: 999
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

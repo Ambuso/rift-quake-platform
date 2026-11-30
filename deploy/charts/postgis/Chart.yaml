@@ -1,0 +1,9 @@
+apiVersion: v2
+name: postgis
+description: Single-instance PostgreSQL + PostGIS for the rift-quake platform (Airflow metadata and the quakes warehouse).
+type: application
+version: 0.1.0
+appVersion: "17-3.5"
+maintainers:
+  - name: Dismas Mike
+    url: https://github.com/Ambuso

@@ -1,0 +1,97 @@
+# Values for the official Apache Airflow Helm chart.
+#   repo:  https://airflow.apache.org   chart: airflow   version: 1.22.0 (Airflow 3.2.2)
+# Pinned in deploy/argocd/apps/airflow.yaml.
+
+# One scheduler runs the tasks itself: no Redis, no Celery workers. Enough for
+# a pipeline of five short tasks every 15 minutes.
+executor: LocalExecutor
+
+images:
+  airflow:
+    # Built by .github/workflows/ci.yml from docker/Dockerfile.
+    repository: ghcr.io/ambuso/rift-quake-airflow
+    tag: "0.1.0"
+    # REPLACE with the digest CI prints for the image you want to run.
+    # The digest wins over the tag, so the cluster runs exactly the bytes CI
+    # tested. Changing it is a pull request; rolling back is a git revert.
+    digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    pullPolicy: IfNotPresent
+
+# Airflow's metadata DB lives in the postgis chart's "airflow" database.
+# The chart's bundled PostgreSQL is turned off.
+postgresql:
+  enabled: false
+data:
+  # Secret with key "connection", created by deploy/bootstrap-secrets.sh.
+  metadataSecretName: airflow-metadata
+
+# Fixed secrets instead of chart-generated random ones, so Argo CD sees no
+# drift between syncs. All created by deploy/bootstrap-secrets.sh.
+fernetKeySecretName: airflow-fernet
+apiSecretKeySecretName: airflow-api-secret
+jwtSecretName: airflow-jwt
+
+# The pipeline reads its warehouse connection from this env var.
+secret:
+  - envName: QUAKES_DB_DSN
+    secretName: quakes-db
+    secretKey: dsn
+env:
+  - name: QUAKES_SQL_DIR
+    value: /opt/airflow/sql
+
+# Required when Argo CD (not `helm install`) applies the chart: Helm hooks
+# never fire, so the jobs run as plain resources, and the migration job runs
+# on every sync. See the chart's "Installing with Argo CD" docs.
+createUserJob:
+  useHelmHooks: false
+  applyCustomEnv: false
+migrateDatabaseJob:
+  useHelmHooks: false
+  applyCustomEnv: false
+  jobAnnotations:
+    argocd.argoproj.io/hook: Sync
+
+# DAGs ship inside the image, so there is no git-sync sidecar and no DAG PVC.
+dags:
+  persistence:
+    enabled: false
+  gitSync:
+    enabled: false
+
+redis:
+  enabled: false
+statsd:
+  enabled: false
+# No deferrable operators in this pipeline.
+triggerer:
+  enabled: false
+
+scheduler:
+  resources:
+    requests:
+      cpu: 250m
+      memory: 768Mi
+    limits:
+      memory: 1536Mi
+apiServer:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      memory: 1Gi
+dagProcessor:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 384Mi
+    limits:
+      memory: 768Mi
+
+config:
+  core:
+    load_examples: "False"
+  scheduler:
+    # Mark a stuck task as failed instead of letting it hold the only run slot.
+    task_queued_timeout: 600
