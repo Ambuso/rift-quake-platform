@@ -25,4 +25,5 @@ well defined.
 
 - Deploying a DAG change needs an image build and a values PR. That is slower
   than git-sync, and in exchange every deploy is one reviewed, revertible commit.
-- The digest in Git is a placeholder until the first image is pushed.
+- A merged code change does not reach the cluster until its digest is moved, so
+  `main` can be ahead of what is running. The digest in Git says exactly what is.

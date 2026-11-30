@@ -10,11 +10,12 @@ images:
   airflow:
     # Built by .github/workflows/ci.yml from docker/Dockerfile.
     repository: ghcr.io/ambuso/rift-quake-airflow
-    tag: "0.1.0"
-    # REPLACE with the digest CI prints for the image you want to run.
-    # The digest wins over the tag, so the cluster runs exactly the bytes CI
-    # tested. Changing it is a pull request; rolling back is a git revert.
-    digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    # The tag is for humans: the first 12 characters of the commit CI built.
+    tag: "c41c97743858"
+    # The digest CI printed for that build. It wins over the tag, so the
+    # cluster runs exactly the bytes CI tested. Changing it is a pull request;
+    # rolling back is a git revert.
+    digest: "sha256:316cfcf7a8f73042583984d882228a7162a9f9093dacb6cb8a99ab063c29f6f2"
     pullPolicy: IfNotPresent
 
 # Airflow's metadata DB lives in the postgis chart's "airflow" database.
