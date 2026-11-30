@@ -78,8 +78,8 @@ make argocd-ui       # https://localhost:8443, prints the admin password
 ```
 
 Argo CD then deploys PostGIS and Airflow from `main`. The Airflow image comes from GHCR, pinned by
-the digest in `deploy/airflow/values.yaml`. Until CI has pushed a first image, that digest is a
-placeholder and the Airflow pods will not start; use `make dev-install` instead.
+the digest in `deploy/airflow/values.yaml`. Every push to `main` builds a new image and prints its
+digest in the CI run summary; deploying it is a one-line pull request that moves the digest.
 
 **Check health:**
 
