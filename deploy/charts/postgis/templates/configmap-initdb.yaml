@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "postgis.fullname" . }}-initdb
+  labels:
+    {{- include "postgis.labels" . | nindent 4 }}
+data:
+  # Runs once, on first start with an empty data directory, after the
+  # image's own 10_postgis.sh. psql variables keep passwords out of the SQL text.
+  20_app_databases.sh: |
+    #!/bin/bash
+    set -euo pipefail
+    psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres \
+      -v airflow_db="$AIRFLOW_DB_NAME" -v airflow_pw="$AIRFLOW_DB_PASSWORD" \
+      -v quakes_db="$QUAKES_DB_NAME" -v quakes_pw="$QUAKES_DB_PASSWORD" <<'EOSQL'
+    CREATE ROLE :"airflow_db" LOGIN PASSWORD :'airflow_pw';
+    CREATE DATABASE :"airflow_db" OWNER :"airflow_db";
+    CREATE ROLE :"quakes_db" LOGIN PASSWORD :'quakes_pw';
+    CREATE DATABASE :"quakes_db" OWNER :"quakes_db";
+    EOSQL
+    psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$QUAKES_DB_NAME" \
+      -c 'CREATE EXTENSION IF NOT EXISTS postgis;'
